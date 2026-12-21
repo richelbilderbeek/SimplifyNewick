@@ -20,9 +20,14 @@ along with this program.If not, see <http://www.gnu.org/licenses/>.
 //---------------------------------------------------------------------------
 #include "simplifynewickmaindialog.h"
 
+#include <cstdlib>
+#include <ctime>
 #include <iostream>
 #include <memory>
 
+#include <boost/lexical_cast.hpp>
+
+#include "BigIntegerLibrary.hh"
 #include "newick.h"
 #include "newickvector.h"
 
@@ -68,4 +73,76 @@ int ribi::ToolSimplifyNewickMainDialog::SumSecond(
     sum+=p.second;
   }
   return sum;
+}
+
+void ribi::ToolSimplifyNewickMainDialog::ShowProgramUse() noexcept
+{
+  std::cout
+    << "Invalid use of SimplifyNewick\n"
+    << "\n"
+    << "Correct use:\n"
+    << "\n"
+    << "SimplifyNewick\n"
+    << "SimplifyNewick [phylogeny]\n"
+    << "SimplifyNewick [phylogeny] [maximum complexity]\n"
+    << "\n"
+    << "Example uses:"
+    << "  SimplifyNewick\n"
+    << "    -> start GUI mode\n"
+    << "  SimplifyNewick '(((10,10),10),10)'\n"
+    << "    -> simplify this phylogeny once\n"
+    << "  SimplifyNewick '(((10,10),10),10)' 100\n"
+    << "    -> simplify this phylogeny until complexity is lower than 100\n"
+    << "\n"
+    << std::endl;
+}
+
+int ribi::ToolSimplifyNewickMainDialog::RunConsole(const std::vector<std::string>& args)
+{
+  const int argc = static_cast<int>(args.size());
+  if (argc > 3)
+  {
+    ShowProgramUse();
+    return 1;
+  }
+  try
+  {
+    ribi::Newick().CheckNewick(args[1]);
+  }
+  catch (std::exception& e)
+  {
+    std::cerr << "Invalid Newick: " << e.what() << '\n';
+    return 1;
+  }
+  if (argc == 3)
+  {
+    try
+    {
+      const BigInteger i(boost::lexical_cast<int>(args[2]));
+      if (i <= 0)
+      {
+        std::cerr << "The value of complexity must be a positive integer\n";
+        return 1;
+      }
+    }
+    catch(std::exception&)
+    {
+      std::cerr << "The value of complexity must be an integer\n";
+      return 1;
+    }
+  }
+  //All is well
+  #ifdef NDEBUG
+  std::srand(std::time(0)); //RandomizeTimer();
+  #endif
+
+  const std::string s_in(args[1]);
+  const BigInteger max_complexity =
+    (argc == 3
+    ? BigInteger(boost::lexical_cast<int>(args[2]))
+    : ribi::Newick().CalcComplexity(ribi::NewickVector(s_in).Peek()) - 1);
+  const std::string s_out
+    = ribi::ToolSimplifyNewickMainDialog::SimplifyNewick(s_in,max_complexity);
+  std::cout << s_out << '\n';
+  return 0;
 }

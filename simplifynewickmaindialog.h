@@ -40,7 +40,14 @@ struct ToolSimplifyNewickMainDialog
     const BigInteger& max_complexity
   );
 
+  ///Run the command-line version, with the command-line arguments.
+  ///The first argument is the name of the program
+  static int RunConsole(const std::vector<std::string>& args);
+
   private:
+  ///Show how to use the command-line version
+  static void ShowProgramUse() noexcept;
+
   static int SumSecond(const std::vector<std::pair<std::vector<int>,int> >& v) noexcept;
 
   #ifndef NDEBUG

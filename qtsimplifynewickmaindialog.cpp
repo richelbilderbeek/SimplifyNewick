@@ -95,15 +95,7 @@ void ribi::QtToolSimplifyNewickMainDialog::OnAnyEditChange() noexcept
       return;
     }
   }
-  catch (std::exception&)
-  {
-    //Too bad: BigInteger throws ordinary char pointers :-(
-    ui->text_output->appendPlainText(
-      "Invalid input of maximum complexity: "
-      "must be a number");
-    return;
-  }
-  catch (...)
+  catch (...) //BigInteger throws ordinary char pointers
   {
     ui->text_output->appendPlainText(
       "Invalid input of maximum complexity: "

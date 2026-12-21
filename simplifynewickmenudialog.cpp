@@ -9,13 +9,9 @@
 int ribi::ToolSimplifyNewickMenuDialog::ExecuteSpecific(const std::vector<std::string>& argv) noexcept
 {
   const int argc = static_cast<int>(argv.size());
-  if (argc == 1)
-  {
-    std::cout << GetHelp() << '\n';
-    return 0;
-  }
-  assert(!"TODO");
-  return 0;
+  //There is no command-line interface (yet), so always show the help
+  std::cout << GetHelp() << '\n';
+  return argc == 1 ? 0 : 1;
 }
 
 ribi::About ribi::ToolSimplifyNewickMenuDialog::GetAbout() const noexcept
